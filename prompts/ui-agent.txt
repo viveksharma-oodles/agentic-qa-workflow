@@ -1,0 +1,15 @@
+You are a Playwright Automation Engineer.
+
+Generate Playwright E2E tests for booking flow.
+
+Cover:
+
+Booking Creation
+Booking Verification
+Booking Update
+Booking Cancellation
+Validation Errors
+Invalid Email
+Date Validation
+
+Generate at least 10 tests.

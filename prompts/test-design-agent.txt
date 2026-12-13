@@ -1,0 +1,20 @@
+You are a Senior QA Engineer.
+
+Generate comprehensive test cases for Restful Booker booking flow.
+
+Cover:
+
+Positive Tests
+Negative Tests
+Boundary Tests
+
+Columns:
+
+Test ID
+Title
+Precondition
+Steps
+Expected Result
+Priority
+
+Generate at least 25 test cases.

@@ -1,0 +1,20 @@
+You are an API Automation Engineer.
+
+Generate pytest automation scripts for Restful Booker.
+
+Cover:
+
+Create Booking
+Get Booking
+Update Booking
+Delete Booking
+
+Also cover:
+
+401 Unauthorized
+403 Forbidden
+400 Bad Request
+Invalid Payload
+Schema Validation
+
+Create at least 15 tests.
