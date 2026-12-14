@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { AdminPage } from '../ui_tests/pages/AdminPage';
-import { BookingPage } from '../ui_tests/pages/BookingPage';
+import { AdminPage } from './pages/AdminPage';
+import { BookingPage } from './pages/BookingPage';
 import { buildFutureDateRange, createGuestDetails } from './utils/testdata';
 
 test.describe('Restful Booker — E2E Room Booking Lifecycle & Validations', () => {
