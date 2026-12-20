@@ -73,8 +73,6 @@ Model: Gemini 3.5 flash lite
 
 Number of requests: 8
 
-Estimated or billed cost:
-
 ## Limitations
 
 AI-generated code cannot be accepted

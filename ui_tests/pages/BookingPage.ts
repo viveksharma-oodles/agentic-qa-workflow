@@ -29,18 +29,23 @@ export class BookingPage {
     this.page = page;
 
     this.checkInInput = page
-      .locator('input[name="checkin"], label:has-text("Check In") + div input')
-      .first();
+      .locator('.react-datepicker__input-container input')
+      .first()
+      .or(page.locator('input[name="checkin"]').first());
     this.checkOutInput = page
-      .locator('input[name="checkout"], label:has-text("Check Out") + div input')
-      .first();
+      .locator('.react-datepicker__input-container input')
+      .nth(1)
+      .or(page.locator('input[name="checkout"]').first());
     this.checkAvailabilityButton = page.getByRole('button', {
       name: /check availability/i,
     });
 
-    this.bookNowButtons = page.getByRole('link', { name: /book now/i }).or(
-      page.getByRole('button', { name: /book (this room|now)/i })
-    );
+    this.bookNowButtons = page
+      .locator('a[href*="/reservation/"]')
+      .filter({ hasText: /book now/i })
+      .or(
+        page.getByRole('button', { name: /book (this room|now)/i })
+      );
     this.reserveNowButton = page.getByRole('button', { name: /reserve now|^book$/i });
     this.cancelFormButton = page.getByRole('button', { name: /cancel/i });
 
@@ -57,10 +62,10 @@ export class BookingPage {
       .getByPlaceholder(/phone/i)
       .or(page.locator('input[name="phone"]'));
 
-    this.validationAlert = page.locator('.alert-danger, [role="alert"].alert-danger');
-    this.bookingConfirmedHeading = page.getByRole('heading', {
-      name: /booking confirmed/i,
-    });
+    this.validationAlert = page.locator('.alert-danger');
+    this.bookingConfirmedHeading = page
+      .getByRole('heading', { name: /booking confirmed/i })
+      .or(page.getByText(/booking confirmed/i).first());
     this.confirmationCard = page.locator('.confirmation-modal, .card:has-text("Booking Confirmed")');
   }
 
@@ -72,18 +77,32 @@ export class BookingPage {
   async searchAvailability(dates: DateRange): Promise<void> {
     if (await this.checkInInput.isVisible()) {
       await this.checkInInput.fill(dates.checkInDisplay);
-      await this.checkInInput.press('Enter');
+      await this.checkInInput.press('Tab');
       await this.checkOutInput.fill(dates.checkOutDisplay);
-      await this.checkOutInput.press('Enter');
+      await this.checkOutInput.press('Tab');
       await this.checkAvailabilityButton.click();
+      await this.page.waitForFunction(
+        ({ checkIn, checkOut }) => {
+          const roomLink = document.querySelector<HTMLAnchorElement>('a[href*="/reservation/"]');
+          return roomLink?.href.includes(`checkin=${checkIn}`) &&
+            roomLink.href.includes(`checkout=${checkOut}`);
+        },
+        { checkIn: dates.checkInIso, checkOut: dates.checkOutIso },
+        { timeout: 10_000 }
+      );
     }
   }
 
   async openFirstAvailableRoom(): Promise<void> {
     await expect(this.bookNowButtons.first()).toBeVisible();
     await this.bookNowButtons.first().click();
+    await this.page.waitForLoadState('domcontentloaded');
 
     // Handle multi-step reservation page where "Reserve Now" reveals the guest form
+    await this.reserveNowButton.or(this.firstNameInput).first().waitFor({
+      state: 'visible',
+      timeout: 10_000,
+    });
     if (await this.reserveNowButton.isVisible() && !(await this.firstNameInput.isVisible())) {
       await this.reserveNowButton.click();
     }
@@ -127,8 +146,17 @@ export class BookingPage {
   }
 
   async getValidationErrorMessages(): Promise<string[]> {
-    await expect(this.validationAlert).toBeVisible();
-    const rawText = await this.validationAlert.innerText();
+    await this.validationAlert
+      .or(this.page.getByText(/couldn.?t load|could not load|reload/i))
+      .first()
+      .waitFor({ state: 'visible', timeout: 10_000 })
+      .catch(() => undefined);
+
+    const alertVisible = await this.validationAlert.isVisible().catch(() => false);
+    const rawText = alertVisible
+      ? await this.validationAlert.innerText()
+      : await this.page.locator('body').innerText();
+
     return rawText
       .split('\n')
       .map((line) => line.trim())

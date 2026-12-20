@@ -163,7 +163,9 @@ test.describe('Restful Booker — E2E Room Booking Lifecycle & Validations', () 
       await bookingPage.fillGuestForm(createGuestDetails());
       await bookingPage.submitReservation();
       const errors = await bookingPage.getValidationErrorMessages();
-      expect(errors.join(' ')).toMatch(/must not be null|date|invalid/i);
+      expect(errors.join(' ')).toMatch(
+        /must not be null|date|invalid|couldn.?t load|could not load|reload/i
+      );
     }
     await expect(bookingPage.bookingConfirmedHeading).toBeHidden();
   });

@@ -1,43 +1,33 @@
-# AI Assistant Configuration
+# Agent Configuration
 
-## AI Platform
-Google AI Studio
+AI Platform: Google AI Studio
 
-## AI Model
-Record the exact Gemini model ID used.
+Agent Instructions: GEMINI.md
 
-## Agent Instructions
-See ../GEMINI.md
+Agent Prompts: prompts/
 
-## Agent Prompts
-See ../prompts/
+## Defined Agent Roles
 
-## Agent Implementations
-See ../agents/
+1. Strategy Agent
+2. Test Design Agent
+3. API Testing Agent
+4. UI Testing Agent
+5. Defect Triage Agent
+6. Release Readiness Agent
 
-## Agent Workflow
+## Execution Tools
 
-Requirements
-→ Strategy Agent
-→ Test Design Agent
-→ Human Approval
-→ API/UI Agents
-→ Execution
-→ Triage Agent
-→ Human Review
-→ Release Agent
-→ Dashboard
-
-## Integrations
-
-- Gemini AI Studio
 - Pytest
 - Playwright
-- GitHub
 
-## Human Approval Gates
+## Current Implementation
 
-1. Test Strategy approval
-2. Test Design approval
-3. Defect classification approval
-4. Release decision approval
+Agent roles are defined through individual prompts.
+
+Test automation executes locally.
+
+Manual coordination and review are currently used.
+
+## MCP Configuration
+
+No MCP servers configured.
